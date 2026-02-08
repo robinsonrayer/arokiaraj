@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Never-Ending Christmas</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #2c0a0a;
+            /* Dark festivity */
+            color: #d4af37;
+            /* Gold/Yellowish text */
+            font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+            overflow: hidden;
+            /* No scrollbars for the bouncing effect */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Snowflake Container */
+        .snow-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1.5em;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh);
+            }
+        }
+
+        /* Overlay */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: opacity 0.5s ease;
+        }
+
+        #overlay h1 {
+            color: red;
+            font-size: clamp(2rem, 8vw, 5rem);
+            /* Responsive font size */
+            animation: blink 0.5s infinite alternate;
+            text-align: center;
+            margin: 0 20px;
+        }
+
+        #overlay p {
+            font-size: clamp(1rem, 4vw, 2rem);
+            color: white;
+            animation: bounce 1s infinite alternate ease-in-out;
+            margin-top: 20px;
+        }
+
+        @keyframes blink {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0.2;
+            }
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Main Content */
+        .counter-container {
+            z-index: 50;
+            background: rgba(0, 100, 0, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            border: 5px dashed red;
+            box-shadow: 0 0 20px gold;
+        }
+
+        h1#day-count {
+            font-size: 3rem;
+            margin: 0;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        p#status-update {
+            font-size: 1.5rem;
+            margin-top: 10px;
+            color: #fff;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        /* Bouncing Head */
+        #bouncing-head {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 150px;
+            height: 150px;
+            z-index: 10;
+            will-change: transform;
+        }
+
+        #head-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* New Animations Container */
+        #inner-head {
+            width: 100%;
+            height: 100%;
+            animation: funny-spin 8s infinite linear;
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* Idle Hat Wobble */
+        #santa-hat {
+            position: absolute;
+            top: -60px;
+            right: -10px;
+            width: 120px;
+            pointer-events: none;
+            /* Combined idle transform basis */
+            transform-origin: center bottom;
+            animation: hat-idle 3s ease-in-out infinite;
+        }
+
+        /* Click Interactions */
+        #inner-head.clicked #head-img {
+            animation: head-shock 0.5s ease-in-out;
+        }
+
+        #inner-head.clicked #santa-hat {
+            animation: hat-pop 0.5s ease-out;
+        }
+
+        /* Keyframes */
+        @keyframes funny-spin {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            25% {
+                transform: rotate(90deg) scale(1.1);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(1);
+            }
+
+            75% {
+                transform: rotate(270deg) scale(0.9);
+            }
+
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        @keyframes head-shock {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(1.2);
+                filter: hue-rotate(90deg);
+            }
+
+            100% {
+                transform: rotate(720deg) scale(1);
+            }
+        }
+
+        @keyframes hat-idle {
+
+            0%,
+            100% {
+                transform: scale(0.75) scaleX(-1) rotate(10deg);
+            }
+
+            50% {
+                transform: scale(0.75) scaleX(-1) rotate(20deg);
+            }
+
+            /* Slight wobble */
+        }
+
+        @keyframes hat-pop {
+            0% {
+                transform: scale(0.75) scaleX(-1) rotate(10deg) translateY(0);
+            }
+
+            50% {
+                transform: scale(0.75) scaleX(-1) rotate(10deg) translateY(-80px);
+            }
+
+            /* Pop up */
+            100% {
+                transform: scale(0.75) scaleX(-1) rotate(10deg) translateY(0);
+            }
+        }
+
+        /* Controls */
+        #mute-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 200;
+            background: none;
+            border: none;
+            filter: drop-shadow(0 0 5px white);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Audio Overlay -->
+    <div id="overlay">
+        <h1>WARNING: EXTREME FESTIVITY AHEAD</h1>
+        <p>(Tap to Enter the Void)</p>
+    </div>
+
+    <!-- Snow Container -->
+    <div class="snow-container" id="snow-container"></div>
+
+    <!-- Main Counter -->
+    <div class="counter-container">
+        <h1 id="day-count">Calculating...</h1>
+        <p id="status-update">Loading unhinged thoughts...</p>
+    </div>
+
+    <!-- Bouncing Element -->
+    <div id="bouncing-head">
+        <!-- Inner container for rotation/animations independent of movement -->
+        <div id="inner-head">
+            <!-- CUSTOMIZATION: Replace the src below with your friend's face URL -->
+            <img id="santa-hat" src="santahat.png" alt="Santa Hat">
+            <img id="head-img" src="arokiaraj.png" alt="Victim's Face">
+        </div>
+    </div>
+
+    <!-- Audio Control -->
+    <button id="mute-btn">🔇</button>
+
+    <!-- Audio Element (Looping) -->
+    <!-- CUSTOMIZATION: Replace the src below with your annoying audio file URL -->
+    <audio id="bgm" loop>
+        <source src="bgm.mp3" type="audio/ogg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        // --- 1. The Counter Logic ---
+        function updateCounter() {
+            const startDate = new Date('2025-12-25T00:00:00');
+            const now = new Date();
+
+            // Difference in time
+            const diffTime = Math.abs(now - startDate);
+            // Difference in days (divide by milliseconds in a day)
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            // If it's the same day, it's Day 1
+            const dayCount = diffDays + (now < startDate ? 0 : 1); // Adjust logic slightly if before/after
+
+            // Simple logic for "Day X of Christmas"
+            // If today is Dec 25, 2025, diff is 0, so Day 1.
+            document.getElementById('day-count').innerText = `Day ${diffDays} of Christmas`;
+        }
+        updateCounter();
+        setInterval(updateCounter, 60000); // Update every minute
+
+        // --- 2. Dynamic Unhinged Text (Fetch from jokes.txt) ---
+        fetch('jokes.txt')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("HTTP error " + response.status);
+                }
+                return response.text();
+            })
+            .then(text => {
+                // Split by newline and filter out empty lines
+                const statuses = text.split('\n').filter(line => line.trim() !== '');
+                if (statuses.length > 0) {
+                    const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+                    document.getElementById('status-update').innerText = randomStatus;
+                } else {
+                    document.getElementById('status-update').innerText = "The jokes file is empty. Just like my soul.";
+                }
+            })
+            .catch(error => {
+                console.error("Failed to load jokes.txt:", error);
+                // Fallback if fetch fails (e.g. local file restriction without server)
+                const fallbackStatuses = [
+                    "The tree is brown. The spirit is eternal.",
+                    "Mariah Carey is tired. We are not.",
+                    "Status update failed to load. Panic."
+                ];
+                document.getElementById('status-update').innerText = fallbackStatuses[Math.floor(Math.random() * fallbackStatuses.length)];
+            });
+
+        // --- 3. Bouncing Head Logic ---
+        const head = document.getElementById('bouncing-head');
+        let x = Math.random() * (window.innerWidth - 150);
+        let y = Math.random() * (window.innerHeight - 150);
+        let dx = 3; // Horizontal speed
+        let dy = 3; // Vertical speed
+
+        function animateHead() {
+            const rect = head.getBoundingClientRect();
+            // Use window.inner* for layout viewport, safer for absolute positioning
+            const parentWidth = window.innerWidth;
+            const parentHeight = window.innerHeight;
+
+            // Collision detection
+            if (x + rect.width >= parentWidth) {
+                dx = -Math.abs(dx); // Force direction left
+                x = parentWidth - rect.width; // Clamp to edge
+            } else if (x <= 0) {
+                dx = Math.abs(dx); // Force direction right
+                x = 0; // Clamp to edge
+            }
+
+            if (y + rect.height >= parentHeight) {
+                dy = -Math.abs(dy); // Force direction up
+                y = parentHeight - rect.height; // Clamp to edge
+            } else if (y <= 0) {
+                dy = Math.abs(dy); // Force direction down
+                y = 0; // Clamp to edge
+            }
+
+            x += dx;
+            y += dy;
+
+            head.style.transform = `translate(${x}px, ${y}px)`;
+            requestAnimationFrame(animateHead);
+        }
+        animateHead();
+
+        // Handle Resize: Keep head inside bounds immediately
+        window.addEventListener('resize', () => {
+            const parentWidth = window.innerWidth;
+            const parentHeight = window.innerHeight;
+            const rect = head.getBoundingClientRect();
+
+            if (x + rect.width > parentWidth) x = parentWidth - rect.width;
+            if (y + rect.height > parentHeight) y = parentHeight - rect.height;
+        });
+
+        // Click Interaction for Funny Animation
+        const innerHead = document.getElementById('inner-head');
+        innerHead.addEventListener('click', (e) => {
+            e.stopPropagation(); // Don't trigger other things if any
+            innerHead.classList.add('clicked');
+
+            // Play a random funny sound if you want, strictly per user request for visual for now
+            // But let's add the visual class removal
+            setTimeout(() => {
+                innerHead.classList.remove('clicked');
+            }, 500);
+        });
+
+
+        // --- 4. Snow Effect (Aggressive) ---
+        const snowContainer = document.getElementById('snow-container');
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.innerHTML = '❄';
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.animationDuration = Math.random() * 3 + 2 + 's'; // 2-5s
+            snowflake.style.opacity = Math.random();
+            snowflake.style.fontSize = Math.random() * 20 + 10 + 'px';
+
+            snowContainer.appendChild(snowflake);
+
+            // Remove snowflake after it falls
+            setTimeout(() => {
+                snowflake.remove();
+            }, 5000);
+        }
+
+        // Create snow frequently
+        setInterval(createSnowflake, 100);
+
+
+        // --- 5. Audio & Overlay ---
+        const overlay = document.getElementById('overlay');
+        const bgm = document.getElementById('bgm');
+        const muteBtn = document.getElementById('mute-btn');
+        let isMuted = false;
+
+        overlay.addEventListener('click', () => {
+            // Randomize BGM Start Time: 0:00, 1:55, 2:60
+            const startTimes = [0, 115, 180];
+            const randomStart = startTimes[Math.floor(Math.random() * startTimes.length)];
+            bgm.currentTime = randomStart;
+
+            // Try to play audio, but don't let it block the experience
+            bgm.play().catch(e => {
+                console.log("Audio play failed (autoplay policy), but entering anyway:", e);
+            });
+
+            // Immediately start fading out visual
+            overlay.style.opacity = '0';
+            overlay.style.pointerEvents = 'none'; // Prevent double clicks
+
+            // Remove from layout after fade
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 500);
+        });
+
+        muteBtn.addEventListener('click', () => {
+            if (bgm.paused) {
+                bgm.play();
+                muteBtn.innerText = '🔊';
+            } else {
+                bgm.pause();
+                muteBtn.innerText = '🔇';
+            }
+        });
+
+        // Set initial button state (since it starts muted/paused until click)
+        muteBtn.innerText = '🔊';
+
+    </script>
+</body>
+
+</html>
