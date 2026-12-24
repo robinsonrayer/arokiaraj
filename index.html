@@ -3,84 +3,124 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Never-Ending Christmas</title>
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: #2c0a0a;
-            /* Dark festivity */
-            color: #d4af37;
-            /* Gold/Yellowish text */
-            font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
-            overflow: hidden;
-            /* No scrollbars for the bouncing effect */
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            text-align: center;
-            position: relative;
+        :root {
+            --bg: #2c0a0a;
+            --gold: #d4af37;
+            --candy: #e63946;
+            --cream: #fff7e6;
         }
 
-        /* Snowflake Container */
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        /* One-screen festive chaos: no scrollbars, everything centered. */
+        body {
+            margin: 0;
+            position: relative;
+            background: radial-gradient(circle at 50% 18%, #4a1412 0%, var(--bg) 55%, #130303 100%);
+            color: var(--gold);
+            font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* Snow and the odd festive emoji drifting across the page */
         .snow-container {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
+            overflow: hidden;
             pointer-events: none;
             z-index: 100;
         }
 
         .snowflake {
             position: absolute;
-            top: -10px;
-            color: white;
-            font-size: 1.5em;
-            animation: fall linear forwards;
+            top: -8vh;
+            color: #fff;
+            pointer-events: none;
+            user-select: none;
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+            will-change: transform, opacity;
         }
 
         @keyframes fall {
-            to {
-                transform: translateY(110vh);
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg);
+                opacity: var(--flake-opacity, 0.8);
+            }
+
+            90% {
+                opacity: var(--flake-opacity, 0.8);
+            }
+
+            100% {
+                transform: translate3d(var(--drift, 0px), 118vh, 0) rotate(var(--spin, 180deg));
+                opacity: 0;
             }
         }
 
-        /* Overlay */
+        /* Intro gate: nothing starts until the visitor opts in */
         #overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.95);
+            inset: 0;
             z-index: 9000;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            flex-direction: column;
+            gap: 8px;
+            padding: 24px;
+            background: radial-gradient(circle at 50% 25%, #1c0505 0%, #050101 65%);
             cursor: pointer;
-            transition: opacity 0.5s ease;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #overlay.is-gone {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
 
         #overlay h1 {
-            color: red;
+            margin: 0;
+            color: var(--candy);
             font-size: clamp(2rem, 8vw, 5rem);
-            /* Responsive font size */
-            animation: blink 0.5s infinite alternate;
-            text-align: center;
-            margin: 0 20px;
+            line-height: 1.05;
+            animation: blink 0.6s infinite alternate;
+            text-shadow: 0 0 24px rgba(230, 57, 70, 0.55);
         }
 
-        #overlay p {
+        #overlay .enter {
+            margin: 18px 0 0;
+            color: #fff;
             font-size: clamp(1rem, 4vw, 2rem);
-            color: white;
             animation: bounce 1s infinite alternate ease-in-out;
-            margin-top: 20px;
+        }
+
+        #overlay .fine-print {
+            margin: 14px 0 0;
+            color: #bfa76a;
+            font-size: clamp(0.75rem, 2.4vw, 1rem);
+            letter-spacing: 0.04em;
         }
 
         @keyframes blink {
@@ -89,7 +129,7 @@
             }
 
             to {
-                opacity: 0.2;
+                opacity: 0.25;
             }
         }
 
@@ -103,68 +143,127 @@
             }
         }
 
-        /* Main Content */
+        /* Main day counter and rotating joke card */
         .counter-container {
+            position: relative;
             z-index: 50;
-            background: rgba(0, 100, 0, 0.7);
-            padding: 20px;
-            border-radius: 15px;
-            border: 5px dashed red;
-            box-shadow: 0 0 20px gold;
+            width: min(92vw, 720px);
+            padding: clamp(18px, 4vw, 32px) clamp(18px, 4vw, 40px);
+            border: 5px dashed var(--candy);
+            border-radius: 22px;
+            background: linear-gradient(160deg, rgba(9, 99, 45, 0.9), rgba(3, 46, 21, 0.94));
+            box-shadow: 0 0 28px rgba(212, 175, 55, 0.5), inset 0 0 46px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.15s ease;
+            animation: card-glow 4s ease-in-out infinite alternate;
         }
 
-        h1#day-count {
-            font-size: 3rem;
-            margin: 0;
-            text-shadow: 2px 2px 0 #000;
+        .counter-container:active {
+            transform: scale(0.99);
         }
 
-        p#status-update {
-            font-size: 1.5rem;
-            margin-top: 10px;
-            color: #fff;
+        .counter-container:focus-visible {
+            outline: 3px solid var(--cream);
+            outline-offset: 5px;
+        }
+
+        @keyframes card-glow {
+            from {
+                box-shadow: 0 0 22px rgba(212, 175, 55, 0.4), inset 0 0 46px rgba(0, 0, 0, 0.35);
+            }
+
+            to {
+                box-shadow: 0 0 44px rgba(212, 175, 55, 0.72), inset 0 0 46px rgba(0, 0, 0, 0.35);
+            }
+        }
+
+        #season-label {
+            margin: 0 0 6px;
+            color: #ffd76a;
+            font-size: clamp(0.72rem, 2.4vw, 0.95rem);
+            font-weight: bold;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
             text-shadow: 1px 1px 0 #000;
         }
 
-        /* Bouncing Head */
+        #day-count {
+            margin: 0;
+            color: var(--gold);
+            font-size: clamp(2rem, 7vw, 3.5rem);
+            line-height: 1.1;
+            text-shadow: 3px 3px 0 #000, 0 0 20px rgba(212, 175, 55, 0.45);
+        }
+
+        #status-update {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 3.4em;
+            margin: 14px 0 6px;
+            color: var(--cream);
+            font-size: clamp(1.05rem, 3vw, 1.5rem);
+            line-height: 1.4;
+            text-shadow: 1px 1px 0 #000;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        #status-update.switching {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        #joke-hint {
+            margin: 0;
+            color: rgba(255, 247, 230, 0.58);
+            font-size: clamp(0.68rem, 2vw, 0.82rem);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        /* Bouncing Santa-Arokiaraj */
         #bouncing-head {
             position: absolute;
             top: 0;
             left: 0;
-            width: 150px;
-            height: 150px;
+            width: clamp(96px, 18vmin, 155px);
+            height: clamp(96px, 18vmin, 155px);
             z-index: 10;
             will-change: transform;
+            touch-action: manipulation;
+        }
+
+        #inner-head {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            animation: funny-spin 8s linear infinite;
         }
 
         #head-img {
             width: 100%;
             height: 100%;
             object-fit: contain;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
         }
 
-        /* New Animations Container */
-        #inner-head {
-            width: 100%;
-            height: 100%;
-            animation: funny-spin 8s infinite linear;
-            cursor: pointer;
-            position: relative;
-        }
-
-        /* Idle Hat Wobble */
         #santa-hat {
             position: absolute;
-            top: -60px;
-            right: -10px;
-            width: 120px;
+            top: -42%;
+            right: -8%;
+            width: 80%;
             pointer-events: none;
-            /* Combined idle transform basis */
+            user-select: none;
+            -webkit-user-drag: none;
             transform-origin: center bottom;
             animation: hat-idle 3s ease-in-out infinite;
         }
 
-        /* Click Interactions */
+        /* Click reactions: the head short-circuits and the hat pops off */
         #inner-head.clicked #head-img {
             animation: head-shock 0.5s ease-in-out;
         }
@@ -173,7 +272,6 @@
             animation: hat-pop 0.5s ease-out;
         }
 
-        /* Keyframes */
         @keyframes funny-spin {
             0% {
                 transform: rotate(0deg) scale(1);
@@ -221,8 +319,6 @@
             50% {
                 transform: scale(0.75) scaleX(-1) rotate(20deg);
             }
-
-            /* Slight wobble */
         }
 
         @keyframes hat-pop {
@@ -234,239 +330,503 @@
                 transform: scale(0.75) scaleX(-1) rotate(10deg) translateY(-80px);
             }
 
-            /* Pop up */
             100% {
                 transform: scale(0.75) scaleX(-1) rotate(10deg) translateY(0);
             }
         }
 
-        /* Controls */
+        /* Emoji burst spawned when the head gets bonked */
+        .burst-particle {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 500;
+            pointer-events: none;
+            user-select: none;
+            animation: burst 0.85s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+            will-change: transform, opacity;
+        }
+
+        @keyframes burst {
+            0% {
+                transform: translate(-50%, -50%) translate(0, 0) scale(0.4) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) translate(var(--tx, 0px), var(--ty, 0px)) scale(1.2) rotate(var(--rot, 0deg));
+                opacity: 0;
+            }
+        }
+
+        /* Chaos-meter HUD */
+        #hud {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            z-index: 150;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: calc(100vw - 104px);
+            padding: 8px 14px;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.45);
+            color: var(--cream);
+            font-size: clamp(0.7rem, 2.2vw, 0.88rem);
+            white-space: nowrap;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+
+        #chaos-rank {
+            min-width: 0;
+            overflow: hidden;
+            color: var(--gold);
+            font-weight: bold;
+            text-overflow: ellipsis;
+        }
+
+        #bonk-count {
+            color: #ffd76a;
+        }
+
+        /* Audio toggle */
         #mute-btn {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            font-size: 2rem;
-            cursor: pointer;
+            right: 14px;
+            bottom: 14px;
             z-index: 200;
-            background: none;
-            border: none;
-            filter: drop-shadow(0 0 5px white);
+            width: 52px;
+            height: 52px;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.45);
+            color: inherit;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        #mute-btn:hover {
+            background: rgba(0, 0, 0, 0.65);
+            transform: scale(1.08);
+        }
+
+        #mute-btn:active {
+            transform: scale(0.95);
+        }
+
+        #mute-btn:focus-visible {
+            outline: 3px solid var(--cream);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 520px) {
+            #hud {
+                left: 10px;
+                bottom: 16px;
+                padding: 6px 10px;
+            }
+
+            #mute-btn {
+                right: 10px;
+                bottom: 10px;
+                width: 46px;
+                height: 46px;
+                font-size: 1.3rem;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Audio Overlay -->
-    <div id="overlay">
+    <!-- Intro warning gate -->
+    <div id="overlay" role="button" tabindex="0" aria-label="Enter the Never-Ending Christmas">
         <h1>WARNING: EXTREME FESTIVITY AHEAD</h1>
-        <p>(Tap to Enter the Void)</p>
+        <p class="enter">(Tap to Enter the Void)</p>
+        <p class="fine-print" id="overlay-fine-print">Sound on. Dignity optional.</p>
     </div>
 
-    <!-- Snow Container -->
-    <div class="snow-container" id="snow-container"></div>
+    <!-- Snowfall layer -->
+    <div class="snow-container" id="snow-container" aria-hidden="true"></div>
 
-    <!-- Main Counter -->
-    <div class="counter-container">
-        <h1 id="day-count">Calculating...</h1>
-        <p id="status-update">Loading unhinged thoughts...</p>
+    <!-- Day counter + joke card -->
+    <div class="counter-container" id="counter-card" role="button" tabindex="0" aria-label="Day counter. Tap for another joke.">
+        <p id="season-label">Warming up the sleigh</p>
+        <h1 id="day-count">Calculating…</h1>
+        <p id="status-update">Loading unhinged thoughts…</p>
+        <p id="joke-hint">tap for another bad joke</p>
     </div>
 
-    <!-- Bouncing Element -->
+    <!-- Bouncing Santa-Arokiaraj -->
     <div id="bouncing-head">
-        <!-- Inner container for rotation/animations independent of movement -->
         <div id="inner-head">
-            <!-- CUSTOMIZATION: Replace the src below with your friend's face URL -->
-            <img id="santa-hat" src="santahat.png" alt="Santa Hat">
-            <img id="head-img" src="arokiaraj.png" alt="Victim's Face">
+            <img id="santa-hat" src="santahat.png" alt="" draggable="false">
+            <img id="head-img" src="arokiaraj.png" alt="Arokiaraj, looking suspiciously like Santa" draggable="false">
         </div>
     </div>
 
-    <!-- Audio Control -->
-    <button id="mute-btn">🔇</button>
+    <!-- Bonk meter -->
+    <div id="hud" aria-hidden="true">
+        <span id="chaos-rank">Peace on Earth</span>
+        <span>•</span>
+        <span>Bonks: <strong id="bonk-count">0</strong></span>
+    </div>
 
-    <!-- Audio Element (Looping) -->
-    <!-- CUSTOMIZATION: Replace the src below with your annoying audio file URL -->
-    <audio id="bgm" loop>
-        <source src="bgm.mp3" type="audio/ogg">
+    <!-- Audio toggle -->
+    <button id="mute-btn" type="button" aria-label="Unmute music">🔇</button>
+
+    <!-- Looping BGM; starts from a random point when the overlay is dismissed -->
+    <audio id="bgm" loop preload="auto">
+        <source src="bgm.mp3" type="audio/mpeg">
         Your browser does not support the audio element.
     </audio>
 
     <script>
-        // --- 1. The Counter Logic ---
+        /* 1. Day counter — Christmas Day 2025 is Day 1; each season lasts 365 days. */
+        const CHRISTMAS_START = new Date(2025, 11, 25);
+        const MS_PER_DAY = 24 * 60 * 60 * 1000;
+        const dayCountEl = document.getElementById('day-count');
+        const seasonLabelEl = document.getElementById('season-label');
+        const overlayFinePrintEl = document.getElementById('overlay-fine-print');
+
         function updateCounter() {
-            const startDate = new Date('2025-12-25T00:00:00');
             const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const elapsedDays = Math.round((today - CHRISTMAS_START) / MS_PER_DAY);
 
-            // Difference in time
-            const diffTime = Math.abs(now - startDate);
-            // Difference in days (divide by milliseconds in a day)
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (elapsedDays < 0) {
+                dayCountEl.textContent = 'Christmas is loading…';
+                seasonLabelEl.textContent = 'Advent intensifies';
+                overlayFinePrintEl.textContent = 'Sound on. Dignity optional.';
+                return;
+            }
 
-            // If it's the same day, it's Day 1
-            const dayCount = diffDays + (now < startDate ? 0 : 1); // Adjust logic slightly if before/after
+            const dayNumber = elapsedDays + 1;
+            const season = Math.floor(elapsedDays / 365) + 1;
+            const dayOfSeason = (elapsedDays % 365) + 1;
 
-            // Simple logic for "Day X of Christmas"
-            // If today is Dec 25, 2025, diff is 0, so Day 1.
-            document.getElementById('day-count').innerText = `Day ${diffDays} of Christmas`;
+            dayCountEl.textContent = `Day ${dayNumber} of Christmas`;
+
+            if (dayOfSeason === 1) {
+                seasonLabelEl.textContent = `Season ${season} Premiere`;
+            } else if (dayOfSeason === 365) {
+                seasonLabelEl.textContent = `Season ${season} Finale`;
+            } else {
+                seasonLabelEl.textContent = `Season ${season} • Episode ${dayOfSeason}`;
+            }
+
+            overlayFinePrintEl.textContent = `Day ${dayNumber} of Christmas. Sound on, dignity optional.`;
         }
         updateCounter();
-        setInterval(updateCounter, 60000); // Update every minute
+        setInterval(updateCounter, 60000);
 
-        // --- 2. Dynamic Unhinged Text (Fetch from jokes.txt) ---
-        fetch('jokes.txt')
+        /* 2. Jokes — load jokes.txt once, shuffle, then rotate them forever. */
+        const FALLBACK_JOKES = [
+            'Day 365 of Christmas. Even the wise men have moved on.',
+            'Arokiaraj says: Repent! The Lord is coming... and so is Santa.',
+            "Caroline Raj's biryani is spicy enough to exorcise a demon. Hallelujah!",
+            'Thea is the only one listening to my sermon. She is a baby. She has no choice.',
+            'Mic testing 1, 2, 3... Praise the Lord! Christmas vibe start aachu!',
+            "Don't worry about presents. Worry about judgment day. Merry Christmas!",
+            "Arokiaraj's beard has its own weather system. Forecast: 100% chance of wisdom.",
+            'Santa checked his naughty list. Arokiaraj is on both lists, with footnotes.'
+        ];
+        const statusEl = document.getElementById('status-update');
+        const counterCard = document.getElementById('counter-card');
+        const JOKE_INTERVAL_MS = 7500;
+
+        let jokes = [];
+        let jokeIndex = 0;
+        let jokeTimer = null;
+        let switchTimer = null;
+
+        function pickRandom(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function shuffle(list) {
+            const copy = list.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function renderJoke(text, animate) {
+            clearTimeout(switchTimer);
+            if (!animate) {
+                statusEl.textContent = text;
+                return;
+            }
+            statusEl.classList.add('switching');
+            switchTimer = setTimeout(() => {
+                statusEl.textContent = text;
+                statusEl.classList.remove('switching');
+            }, 220);
+        }
+
+        function restartJokeTimer() {
+            clearInterval(jokeTimer);
+            jokeTimer = setInterval(() => {
+                if (document.hidden || !jokes.length) return;
+                jokeIndex = (jokeIndex + 1) % jokes.length;
+                renderJoke(jokes[jokeIndex], true);
+            }, JOKE_INTERVAL_MS);
+        }
+
+        function advanceJoke() {
+            if (!jokes.length) return;
+            jokeIndex = (jokeIndex + 1) % jokes.length;
+            renderJoke(jokes[jokeIndex], true);
+            restartJokeTimer();
+        }
+
+        fetch('jokes.txt', { cache: 'no-store' })
             .then(response => {
-                if (!response.ok) {
-                    throw new Error("HTTP error " + response.status);
-                }
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 return response.text();
             })
             .then(text => {
-                // Split by newline and filter out empty lines
-                const statuses = text.split('\n').filter(line => line.trim() !== '');
-                if (statuses.length > 0) {
-                    const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
-                    document.getElementById('status-update').innerText = randomStatus;
-                } else {
-                    document.getElementById('status-update').innerText = "The jokes file is empty. Just like my soul.";
-                }
+                const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+                if (!lines.length) throw new Error('jokes.txt is empty');
+                return lines;
             })
             .catch(error => {
-                console.error("Failed to load jokes.txt:", error);
-                // Fallback if fetch fails (e.g. local file restriction without server)
-                const fallbackStatuses = [
-                    "The tree is brown. The spirit is eternal.",
-                    "Mariah Carey is tired. We are not.",
-                    "Status update failed to load. Panic."
-                ];
-                document.getElementById('status-update').innerText = fallbackStatuses[Math.floor(Math.random() * fallbackStatuses.length)];
+                console.warn('Could not load jokes.txt — using emergency jokes.', error);
+                return FALLBACK_JOKES;
+            })
+            .then(loadedJokes => {
+                jokes = shuffle(loadedJokes);
+                jokeIndex = 0;
+                renderJoke(jokes[0], false);
+                restartJokeTimer();
             });
 
-        // --- 3. Bouncing Head Logic ---
+        counterCard.addEventListener('click', advanceJoke);
+        counterCard.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                advanceJoke();
+            }
+        });
+
+        /* 3. Bouncing head physics — time-based so speed is steady on any display. */
         const head = document.getElementById('bouncing-head');
-        let x = Math.random() * (window.innerWidth - 150);
-        let y = Math.random() * (window.innerHeight - 150);
-        let dx = 3; // Horizontal speed
-        let dy = 3; // Vertical speed
+        const innerHead = document.getElementById('inner-head');
+        const bonkCountEl = document.getElementById('bonk-count');
+        const chaosRankEl = document.getElementById('chaos-rank');
 
-        function animateHead() {
-            const rect = head.getBoundingClientRect();
-            // Use window.inner* for layout viewport, safer for absolute positioning
-            const parentWidth = window.innerWidth;
-            const parentHeight = window.innerHeight;
+        const BASE_SPEED = 215; // pixels per second
+        let posX = 0;
+        let posY = 0;
+        let dirX = Math.SQRT1_2;
+        let dirY = Math.SQRT1_2;
+        let speedMultiplier = 1;
+        let bonks = 0;
+        let lastFrameTime = performance.now();
+        let clickTimer = null;
 
-            // Collision detection
-            if (x + rect.width >= parentWidth) {
-                dx = -Math.abs(dx); // Force direction left
-                x = parentWidth - rect.width; // Clamp to edge
-            } else if (x <= 0) {
-                dx = Math.abs(dx); // Force direction right
-                x = 0; // Clamp to edge
+        function keepHeadInBounds() {
+            const maxX = Math.max(0, window.innerWidth - head.offsetWidth);
+            const maxY = Math.max(0, window.innerHeight - head.offsetHeight);
+            posX = Math.min(Math.max(0, posX), maxX);
+            posY = Math.min(Math.max(0, posY), maxY);
+        }
+
+        function animateHead(now) {
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.05); // avoid jumps after tab switches
+            lastFrameTime = now;
+
+            const step = BASE_SPEED * speedMultiplier * dt;
+            posX += dirX * step;
+            posY += dirY * step;
+
+            const maxX = Math.max(0, window.innerWidth - head.offsetWidth);
+            const maxY = Math.max(0, window.innerHeight - head.offsetHeight);
+
+            if (posX <= 0) {
+                posX = 0;
+                dirX = Math.abs(dirX);
+            } else if (posX >= maxX) {
+                posX = maxX;
+                dirX = -Math.abs(dirX);
             }
 
-            if (y + rect.height >= parentHeight) {
-                dy = -Math.abs(dy); // Force direction up
-                y = parentHeight - rect.height; // Clamp to edge
-            } else if (y <= 0) {
-                dy = Math.abs(dy); // Force direction down
-                y = 0; // Clamp to edge
+            if (posY <= 0) {
+                posY = 0;
+                dirY = Math.abs(dirY);
+            } else if (posY >= maxY) {
+                posY = maxY;
+                dirY = -Math.abs(dirY);
             }
 
-            x += dx;
-            y += dy;
-
-            head.style.transform = `translate(${x}px, ${y}px)`;
+            head.style.transform = `translate3d(${posX}px, ${posY}px, 0)`;
             requestAnimationFrame(animateHead);
         }
-        animateHead();
 
-        // Handle Resize: Keep head inside bounds immediately
-        window.addEventListener('resize', () => {
-            const parentWidth = window.innerWidth;
-            const parentHeight = window.innerHeight;
-            const rect = head.getBoundingClientRect();
+        posX = Math.random() * Math.max(0, window.innerWidth - head.offsetWidth);
+        posY = Math.random() * Math.max(0, window.innerHeight - head.offsetHeight);
+        if (Math.random() < 0.5) dirX = -dirX;
+        if (Math.random() < 0.5) dirY = -dirY;
+        requestAnimationFrame(animateHead);
+        window.addEventListener('resize', keepHeadInBounds);
 
-            if (x + rect.width > parentWidth) x = parentWidth - rect.width;
-            if (y + rect.height > parentHeight) y = parentHeight - rect.height;
-        });
+        /* 4. Bonk meter — every tap on the head escalates the chaos. */
+        const CHAOS_RANKS = [
+            { at: 0, label: 'Peace on Earth' },
+            { at: 1, label: 'Mildly Festive' },
+            { at: 5, label: 'Aggressively Cheerful' },
+            { at: 10, label: 'Sermon Length' },
+            { at: 20, label: 'Unhinged Caroling' },
+            { at: 35, label: 'Certified Christmas Chaos' }
+        ];
+        const BURST_EMOJIS = ['✨', '🎉', '🎁', '🎶', '🙌', '🍰', '⭐', '❄️', '🔔', '😇'];
 
-        // Click Interaction for Funny Animation
-        const innerHead = document.getElementById('inner-head');
-        innerHead.addEventListener('click', (e) => {
-            e.stopPropagation(); // Don't trigger other things if any
-            innerHead.classList.add('clicked');
-
-            // Play a random funny sound if you want, strictly per user request for visual for now
-            // But let's add the visual class removal
-            setTimeout(() => {
-                innerHead.classList.remove('clicked');
-            }, 500);
-        });
-
-
-        // --- 4. Snow Effect (Aggressive) ---
-        const snowContainer = document.getElementById('snow-container');
-        function createSnowflake() {
-            const snowflake = document.createElement('div');
-            snowflake.classList.add('snowflake');
-            snowflake.innerHTML = '❄';
-            snowflake.style.left = Math.random() * 100 + 'vw';
-            snowflake.style.animationDuration = Math.random() * 3 + 2 + 's'; // 2-5s
-            snowflake.style.opacity = Math.random();
-            snowflake.style.fontSize = Math.random() * 20 + 10 + 'px';
-
-            snowContainer.appendChild(snowflake);
-
-            // Remove snowflake after it falls
-            setTimeout(() => {
-                snowflake.remove();
-            }, 5000);
+        function chaosRankFor(count) {
+            let label = CHAOS_RANKS[0].label;
+            for (const rank of CHAOS_RANKS) {
+                if (count >= rank.at) label = rank.label;
+            }
+            return label;
         }
 
-        // Create snow frequently
+        function spawnBurst(centerX, centerY) {
+            const count = 9;
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('span');
+                particle.className = 'burst-particle';
+                particle.textContent = pickRandom(BURST_EMOJIS);
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.45;
+                const distance = 55 + Math.random() * 75;
+                particle.style.left = `${centerX}px`;
+                particle.style.top = `${centerY}px`;
+                particle.style.fontSize = `${14 + Math.random() * 12}px`;
+                particle.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+                particle.style.setProperty('--ty', `${Math.sin(angle) * distance - 18}px`);
+                particle.style.setProperty('--rot', `${(Math.random() - 0.5) * 360}deg`);
+                particle.addEventListener('animationend', () => particle.remove(), { once: true });
+                document.body.appendChild(particle);
+            }
+        }
+
+        function bonkHead() {
+            bonks += 1;
+            bonkCountEl.textContent = String(bonks);
+            chaosRankEl.textContent = chaosRankFor(bonks);
+
+            // Each bonk nudges the head faster and knocks it onto a new angle.
+            speedMultiplier = Math.min(1.65, 1 + bonks * 0.02);
+            const angle = Math.atan2(dirY, dirX) + (Math.random() - 0.5) * 0.9;
+            dirX = Math.cos(angle);
+            dirY = Math.sin(angle);
+
+            // Restart the reaction animations even on rapid taps.
+            innerHead.classList.remove('clicked');
+            void innerHead.offsetWidth;
+            innerHead.classList.add('clicked');
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => innerHead.classList.remove('clicked'), 520);
+
+            const rect = head.getBoundingClientRect();
+            spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            advanceJoke();
+        }
+
+        innerHead.addEventListener('click', event => {
+            event.stopPropagation();
+            bonkHead();
+        });
+
+        /* 5. Snowfall — mostly snow, with the odd festive surprise. */
+        const snowContainer = document.getElementById('snow-container');
+        const SNOW_SYMBOLS = ['❄', '❅', '❆', '❄', '❅', '❆', '❄', '❅', '❆', '✨', '🎁', '⭐'];
+
+        function createSnowflake() {
+            const flake = document.createElement('span');
+            flake.className = 'snowflake';
+            flake.textContent = pickRandom(SNOW_SYMBOLS);
+            flake.style.left = `${Math.random() * 100}vw`;
+            flake.style.fontSize = `${10 + Math.random() * 16}px`;
+            flake.style.animationDuration = `${3 + Math.random() * 4}s`;
+            flake.style.setProperty('--flake-opacity', String(0.35 + Math.random() * 0.65));
+            flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 160}px`);
+            flake.style.setProperty('--spin', `${(Math.random() - 0.5) * 720}deg`);
+            flake.addEventListener('animationend', () => flake.remove(), { once: true });
+            snowContainer.appendChild(flake);
+        }
+
         setInterval(createSnowflake, 100);
 
-
-        // --- 5. Audio & Overlay ---
+        /* 6. Intro gate + BGM — audio can only start after a user gesture. */
         const overlay = document.getElementById('overlay');
         const bgm = document.getElementById('bgm');
         const muteBtn = document.getElementById('mute-btn');
-        let isMuted = false;
+        let hasEntered = false;
 
-        overlay.addEventListener('click', () => {
-            // Randomize BGM Start Time: 0:00, 1:55, 2:60
-            const startTimes = [0, 115, 180];
-            const randomStart = startTimes[Math.floor(Math.random() * startTimes.length)];
-            bgm.currentTime = randomStart;
+        function setMuteButton(isMuted) {
+            muteBtn.textContent = isMuted ? '🔇' : '🔊';
+            muteBtn.setAttribute('aria-label', isMuted ? 'Unmute music' : 'Mute music');
+        }
 
-            // Try to play audio, but don't let it block the experience
-            bgm.play().catch(e => {
-                console.log("Audio play failed (autoplay policy), but entering anyway:", e);
-            });
+        function startBgm() {
+            // Jump to a random spot in the 4:08 track so every visit sounds different.
+            const startTimes = [0, 45, 115, 180];
+            const startAt = pickRandom(startTimes);
+            const seek = () => {
+                if (Number.isFinite(bgm.duration) && startAt < bgm.duration) {
+                    bgm.currentTime = startAt;
+                }
+            };
 
-            // Immediately start fading out visual
-            overlay.style.opacity = '0';
-            overlay.style.pointerEvents = 'none'; // Prevent double clicks
+            if (bgm.readyState >= 1) {
+                seek();
+            } else {
+                bgm.addEventListener('loadedmetadata', seek, { once: true });
+            }
 
-            // Remove from layout after fade
-            setTimeout(() => {
-                overlay.style.display = 'none';
-            }, 500);
+            bgm.play()
+                .then(() => setMuteButton(false))
+                .catch(error => {
+                    console.warn('Audio autoplay was blocked, entering silently:', error);
+                    setMuteButton(true);
+                });
+        }
+
+        function enterExperience() {
+            if (hasEntered) return;
+            hasEntered = true;
+            overlay.classList.add('is-gone');
+            overlay.setAttribute('aria-hidden', 'true');
+            startBgm();
+        }
+
+        overlay.addEventListener('click', enterExperience);
+        overlay.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                enterExperience();
+            }
         });
 
         muteBtn.addEventListener('click', () => {
             if (bgm.paused) {
-                bgm.play();
-                muteBtn.innerText = '🔊';
+                bgm.play()
+                    .then(() => setMuteButton(false))
+                    .catch(() => setMuteButton(true));
             } else {
                 bgm.pause();
-                muteBtn.innerText = '🔇';
+                setMuteButton(true);
             }
         });
 
-        // Set initial button state (since it starts muted/paused until click)
-        muteBtn.innerText = '🔊';
-
+        setMuteButton(true); // stays paused until the overlay is dismissed
     </script>
 </body>
 
