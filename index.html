@@ -19,7 +19,9 @@
 
         html,
         body {
+            width: 100%;
             height: 100%;
+            overflow: hidden;
         }
 
         /* One-screen festive chaos: no scrollbars, everything centered. */
@@ -222,6 +224,14 @@
             text-transform: uppercase;
         }
 
+        /* Clips the bouncing-head layer so its spin can never widen the mobile viewport */
+        #playfield {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 10;
+        }
+
         /* Bouncing Santa-Arokiaraj */
         #bouncing-head {
             position: absolute;
@@ -229,7 +239,6 @@
             left: 0;
             width: clamp(96px, 18vmin, 155px);
             height: clamp(96px, 18vmin, 155px);
-            z-index: 10;
             will-change: transform;
             touch-action: manipulation;
         }
@@ -463,11 +472,14 @@
         <p id="joke-hint">tap for another bad joke</p>
     </div>
 
-    <!-- Bouncing Santa-Arokiaraj -->
-    <div id="bouncing-head">
-        <div id="inner-head">
-            <img id="santa-hat" src="santahat.png" alt="" draggable="false">
-            <img id="head-img" src="arokiaraj.png" alt="Arokiaraj, looking suspiciously like Santa" draggable="false">
+    <!-- Playfield keeps the bouncing head inside the visible screen -->
+    <div id="playfield">
+        <!-- Bouncing Santa-Arokiaraj -->
+        <div id="bouncing-head">
+            <div id="inner-head">
+                <img id="santa-hat" src="santahat.png" alt="" draggable="false">
+                <img id="head-img" src="arokiaraj.png" alt="Arokiaraj, looking suspiciously like Santa" draggable="false">
+            </div>
         </div>
     </div>
 
@@ -526,7 +538,7 @@
         updateCounter();
         setInterval(updateCounter, 60000);
 
-        /* 2. Jokes — load jokes.txt once, shuffle, then rotate them forever. */
+        /* 2. Jokes — load jokes.txt once, shuffle, and change only on tap. */
         const FALLBACK_JOKES = [
             'Day 365 of Christmas. Even the wise men have moved on.',
             'Arokiaraj says: Repent! The Lord is coming... and so is Santa.',
@@ -539,11 +551,9 @@
         ];
         const statusEl = document.getElementById('status-update');
         const counterCard = document.getElementById('counter-card');
-        const JOKE_INTERVAL_MS = 7500;
 
         let jokes = [];
         let jokeIndex = 0;
-        let jokeTimer = null;
         let switchTimer = null;
 
         function pickRandom(list) {
@@ -572,20 +582,10 @@
             }, 220);
         }
 
-        function restartJokeTimer() {
-            clearInterval(jokeTimer);
-            jokeTimer = setInterval(() => {
-                if (document.hidden || !jokes.length) return;
-                jokeIndex = (jokeIndex + 1) % jokes.length;
-                renderJoke(jokes[jokeIndex], true);
-            }, JOKE_INTERVAL_MS);
-        }
-
         function advanceJoke() {
             if (!jokes.length) return;
             jokeIndex = (jokeIndex + 1) % jokes.length;
             renderJoke(jokes[jokeIndex], true);
-            restartJokeTimer();
         }
 
         fetch('jokes.txt', { cache: 'no-store' })
@@ -606,7 +606,6 @@
                 jokes = shuffle(loadedJokes);
                 jokeIndex = 0;
                 renderJoke(jokes[0], false);
-                restartJokeTimer();
             });
 
         counterCard.addEventListener('click', advanceJoke);
@@ -617,7 +616,8 @@
             }
         });
 
-        /* 3. Bouncing head physics — time-based so speed is steady on any display. */
+        /* 3. Bouncing head physics — bounds come from the playfield, not the mobile viewport. */
+        const playfield = document.getElementById('playfield');
         const head = document.getElementById('bouncing-head');
         const innerHead = document.getElementById('inner-head');
         const bonkCountEl = document.getElementById('bonk-count');
@@ -633,37 +633,49 @@
         let lastFrameTime = performance.now();
         let clickTimer = null;
 
+        // Keep a clear ring around the edges so the spinning head and hat stay on screen.
+        function getHeadBounds() {
+            const width = playfield.clientWidth;
+            const height = playfield.clientHeight;
+            const size = head.offsetWidth;
+            const room = Math.min(Math.floor((width - size) / 2), Math.floor((height - size) / 2));
+            const padding = Math.max(0, Math.min(Math.ceil(size * 0.4), room));
+            return {
+                minX: padding,
+                minY: padding,
+                maxX: Math.max(padding, width - size - padding),
+                maxY: Math.max(padding, height - size - padding)
+            };
+        }
+
         function keepHeadInBounds() {
-            const maxX = Math.max(0, window.innerWidth - head.offsetWidth);
-            const maxY = Math.max(0, window.innerHeight - head.offsetHeight);
-            posX = Math.min(Math.max(0, posX), maxX);
-            posY = Math.min(Math.max(0, posY), maxY);
+            const bounds = getHeadBounds();
+            posX = Math.min(Math.max(bounds.minX, posX), bounds.maxX);
+            posY = Math.min(Math.max(bounds.minY, posY), bounds.maxY);
         }
 
         function animateHead(now) {
             const dt = Math.min((now - lastFrameTime) / 1000, 0.05); // avoid jumps after tab switches
             lastFrameTime = now;
 
+            const bounds = getHeadBounds();
             const step = BASE_SPEED * speedMultiplier * dt;
             posX += dirX * step;
             posY += dirY * step;
 
-            const maxX = Math.max(0, window.innerWidth - head.offsetWidth);
-            const maxY = Math.max(0, window.innerHeight - head.offsetHeight);
-
-            if (posX <= 0) {
-                posX = 0;
+            if (posX <= bounds.minX) {
+                posX = bounds.minX;
                 dirX = Math.abs(dirX);
-            } else if (posX >= maxX) {
-                posX = maxX;
+            } else if (posX >= bounds.maxX) {
+                posX = bounds.maxX;
                 dirX = -Math.abs(dirX);
             }
 
-            if (posY <= 0) {
-                posY = 0;
+            if (posY <= bounds.minY) {
+                posY = bounds.minY;
                 dirY = Math.abs(dirY);
-            } else if (posY >= maxY) {
-                posY = maxY;
+            } else if (posY >= bounds.maxY) {
+                posY = bounds.maxY;
                 dirY = -Math.abs(dirY);
             }
 
@@ -671,12 +683,14 @@
             requestAnimationFrame(animateHead);
         }
 
-        posX = Math.random() * Math.max(0, window.innerWidth - head.offsetWidth);
-        posY = Math.random() * Math.max(0, window.innerHeight - head.offsetHeight);
+        const startBounds = getHeadBounds();
+        posX = startBounds.minX + Math.random() * Math.max(0, startBounds.maxX - startBounds.minX);
+        posY = startBounds.minY + Math.random() * Math.max(0, startBounds.maxY - startBounds.minY);
         if (Math.random() < 0.5) dirX = -dirX;
         if (Math.random() < 0.5) dirY = -dirY;
         requestAnimationFrame(animateHead);
         window.addEventListener('resize', keepHeadInBounds);
+        window.visualViewport?.addEventListener('resize', keepHeadInBounds);
 
         /* 4. Bonk meter — every tap on the head escalates the chaos. */
         const CHAOS_RANKS = [
